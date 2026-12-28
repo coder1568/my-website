@@ -99,31 +99,33 @@ body.loading{overflow:hidden}
 }
 @keyframes sweep{0%{top:-120px}100%{top:100%}}
 
-/* ---------- CUSTOM CURSOR ---------- */
-@media(hover:hover){
-  body{cursor:none}
-  a,button,.burger{cursor:none}
+/* ---------- CLICK RIPPLE ---------- */
+.ripple{
+  position:fixed;pointer-events:none;z-index:9997;
+  width:10px;height:10px;border-radius:50%;
+  border:2px solid var(--green);
+  box-shadow:0 0 14px var(--green);
+  transform:translate(-50%,-50%) scale(1);
+  animation:rippleOut .7s ease-out forwards;
 }
-.cursor-dot,.cursor-ring{
-  position:fixed;top:0;left:0;pointer-events:none;z-index:9999;
-  border-radius:50%;transform:translate(-50%,-50%);
+@keyframes rippleOut{
+  to{
+    transform:translate(-50%,-50%) scale(9);
+    opacity:0;
+  }
 }
-.cursor-dot{
-  width:6px;height:6px;background:var(--green);
-  box-shadow:0 0 12px var(--green),0 0 24px var(--green);
-  transition:width .15s,height .15s;
+
+/* ---------- TRAIL ---------- */
+.trail{
+  position:fixed;pointer-events:none;z-index:9996;
+  width:8px;height:8px;border-radius:50%;
+  background:var(--green);
+  box-shadow:0 0 10px var(--green);
+  transform:translate(-50%,-50%);
+  animation:trailFade .5s ease-out forwards;
 }
-.cursor-ring{
-  width:32px;height:32px;border:1px solid rgba(0,255,156,.5);
-  transition:width .25s,height .25s,background .25s,border-color .25s;
-}
-.cursor-ring.hover{
-  width:52px;height:52px;
-  background:rgba(0,255,156,.08);
-  border-color:var(--green);
-}
-@media(hover:none){
-  .cursor-dot,.cursor-ring{display:none}
+@keyframes trailFade{
+  to{opacity:0;transform:translate(-50%,-50%) scale(.2)}
 }
 
 /* ---------- NAV ---------- */
@@ -501,10 +503,6 @@ footer span{color:var(--green)}
 <!-- MATRIX RAIN -->
 <canvas id="matrix"></canvas>
 
-<!-- CUSTOM CURSOR -->
-<div class="cursor-dot" id="cursorDot"></div>
-<div class="cursor-ring" id="cursorRing"></div>
-
 <div class="bg-grid"></div>
 <div class="bg-glow"></div>
 <div class="bg-scan"></div>
@@ -769,23 +767,27 @@ window.addEventListener('load', ()=>{
   setInterval(draw, 55);
 })();
 
-/* ---------- CUSTOM CURSOR ---------- */
-const dot = document.getElementById('cursorDot');
-const ring = document.getElementById('cursorRing');
-let mx=0,my=0,rx=0,ry=0;
+/* ---------- TRAIL + CLICK RIPPLE ---------- */
+let lastTrail = 0;
 document.addEventListener('mousemove', e=>{
-  mx=e.clientX; my=e.clientY;
-  dot.style.transform=`translate(${mx}px,${my}px) translate(-50%,-50%)`;
+  const now = Date.now();
+  if(now - lastTrail < 45) return;
+  lastTrail = now;
+  const t = document.createElement('div');
+  t.className = 'trail';
+  t.style.left = e.clientX + 'px';
+  t.style.top = e.clientY + 'px';
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(), 500);
 });
-(function ringFollow(){
-  rx += (mx-rx)*0.18;
-  ry += (my-ry)*0.18;
-  ring.style.transform=`translate(${rx}px,${ry}px) translate(-50%,-50%)`;
-  requestAnimationFrame(ringFollow);
-})();
-document.querySelectorAll('a,button,.burger,.proj,.stat,.skill-card').forEach(el=>{
-  el.addEventListener('mouseenter',()=>ring.classList.add('hover'));
-  el.addEventListener('mouseleave',()=>ring.classList.remove('hover'));
+
+document.addEventListener('click', e=>{
+  const r = document.createElement('div');
+  r.className = 'ripple';
+  r.style.left = e.clientX + 'px';
+  r.style.top = e.clientY + 'px';
+  document.body.appendChild(r);
+  setTimeout(()=>r.remove(), 700);
 });
 
 /* ---------- SCROLL BAR ---------- */
