@@ -26,6 +26,47 @@ body{
   overflow-x:hidden;
   line-height:1.6;
 }
+body.loading{overflow:hidden}
+
+/* ---------- BOOT SEQUENCE ---------- */
+#boot{
+  position:fixed;inset:0;z-index:9999;
+  background:#020604;
+  display:flex;align-items:center;justify-content:center;
+  transition:opacity .6s ease, visibility .6s;
+}
+#boot.done{opacity:0;visibility:hidden;pointer-events:none}
+.boot-inner{
+  width:min(560px,88vw);
+  font-size:.8rem;letter-spacing:.5px;
+  color:var(--green);
+  text-shadow:0 0 10px rgba(0,255,156,.5);
+}
+.boot-line{
+  margin-bottom:6px;opacity:0;
+  animation:bootIn .05s forwards;
+}
+@keyframes bootIn{to{opacity:1}}
+.boot-cursor{
+  display:inline-block;width:9px;height:1em;
+  background:var(--green);vertical-align:text-bottom;
+  margin-left:4px;animation:blink .8s steps(2) infinite;
+}
+
+/* ---------- SCROLL PROGRESS ---------- */
+#scrollbar{
+  position:fixed;top:0;left:0;height:2px;width:0%;
+  background:linear-gradient(90deg,var(--green-dim),var(--green));
+  box-shadow:0 0 12px var(--green);
+  z-index:9998;
+  transition:width .08s linear;
+}
+
+/* ---------- MATRIX RAIN ---------- */
+#matrix{
+  position:fixed;inset:0;z-index:-4;
+  opacity:.22;pointer-events:none;
+}
 
 /* ---------- BACKGROUND LAYERS ---------- */
 .bg-grid{
@@ -58,6 +99,33 @@ body{
 }
 @keyframes sweep{0%{top:-120px}100%{top:100%}}
 
+/* ---------- CUSTOM CURSOR ---------- */
+@media(hover:hover){
+  body{cursor:none}
+  a,button,.burger{cursor:none}
+}
+.cursor-dot,.cursor-ring{
+  position:fixed;top:0;left:0;pointer-events:none;z-index:9999;
+  border-radius:50%;transform:translate(-50%,-50%);
+}
+.cursor-dot{
+  width:6px;height:6px;background:var(--green);
+  box-shadow:0 0 12px var(--green),0 0 24px var(--green);
+  transition:width .15s,height .15s;
+}
+.cursor-ring{
+  width:32px;height:32px;border:1px solid rgba(0,255,156,.5);
+  transition:width .25s,height .25s,background .25s,border-color .25s;
+}
+.cursor-ring.hover{
+  width:52px;height:52px;
+  background:rgba(0,255,156,.08);
+  border-color:var(--green);
+}
+@media(hover:none){
+  .cursor-dot,.cursor-ring{display:none}
+}
+
 /* ---------- NAV ---------- */
 nav{
   position:fixed;top:0;left:0;right:0;z-index:50;
@@ -82,6 +150,43 @@ nav{
 .nav-links a:hover::before{opacity:1;margin-right:2px}
 .burger{display:none;flex-direction:column;gap:5px;cursor:pointer}
 .burger div{width:26px;height:2px;background:var(--green);transition:.3s}
+
+.nav-clock{
+  position:absolute;left:50%;transform:translateX(-50%);
+  font-size:.7rem;letter-spacing:1.5px;color:var(--green);
+  opacity:.7;
+}
+@media(max-width:1000px){.nav-clock{display:none}}
+
+/* ---------- LIVE HUD ---------- */
+.hud{
+  position:fixed;right:18px;top:50%;transform:translateY(-50%);
+  z-index:40;
+  width:172px;
+  background:rgba(5,14,9,.8);
+  border:1px solid rgba(0,255,156,.22);
+  border-radius:6px;
+  padding:14px 14px 12px;
+  backdrop-filter:blur(8px);
+  box-shadow:0 0 30px rgba(0,255,156,.08);
+  font-size:.62rem;letter-spacing:.8px;
+  display:flex;flex-direction:column;gap:9px;
+}
+.hud-title{
+  color:var(--green);font-size:.6rem;letter-spacing:2px;
+  padding-bottom:8px;margin-bottom:2px;
+  border-bottom:1px solid rgba(0,255,156,.18);
+  display:flex;align-items:center;gap:6px;
+}
+.hud-dot{
+  width:6px;height:6px;border-radius:50%;background:var(--green);
+  box-shadow:0 0 8px var(--green);
+  animation:pulseDot 1.4s infinite;
+}
+@keyframes pulseDot{0%,100%{opacity:1}50%{opacity:.3}}
+.hud-row{display:flex;justify-content:space-between;color:var(--muted)}
+.hud-row b{color:var(--green);font-weight:600}
+@media(max-width:1200px){.hud{display:none}}
 
 /* ---------- HERO ---------- */
 .hero{
@@ -318,7 +423,13 @@ section{padding:90px 6vw;position:relative;max-width:1180px;margin:0 auto}
   content:'//';position:absolute;top:14px;right:18px;
   color:rgba(0,255,156,.25);font-size:1.1rem;
 }
+.proj::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--green),transparent);
+  transform:translateX(-100%);transition:.6s;
+}
 .proj:hover{border-color:var(--green);transform:translateY(-5px);box-shadow:0 14px 40px rgba(0,255,156,.12)}
+.proj:hover::before{transform:translateX(100%)}
 .proj .tag{
   display:inline-block;font-size:.62rem;letter-spacing:2px;
   color:var(--green);border:1px solid rgba(0,255,156,.35);
@@ -377,15 +488,42 @@ footer span{color:var(--green)}
 }
 </style>
 </head>
-<body>
+<body class="loading">
+
+<!-- BOOT SEQUENCE -->
+<div id="boot">
+  <div class="boot-inner" id="bootText"></div>
+</div>
+
+<!-- SCROLL BAR -->
+<div id="scrollbar"></div>
+
+<!-- MATRIX RAIN -->
+<canvas id="matrix"></canvas>
+
+<!-- CUSTOM CURSOR -->
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-ring" id="cursorRing"></div>
 
 <div class="bg-grid"></div>
 <div class="bg-glow"></div>
 <div class="bg-scan"></div>
 
+<!-- LIVE HUD -->
+<aside class="hud">
+  <div class="hud-title"><span class="hud-dot"></span>SYSTEM STATUS</div>
+  <div class="hud-row"><span>CPU</span><b id="hudCpu">0%</b></div>
+  <div class="hud-row"><span>MEM</span><b id="hudMem">0%</b></div>
+  <div class="hud-row"><span>UPTIME</span><b id="hudUp">00:00</b></div>
+  <div class="hud-row"><span>ENC</span><b>AES-256</b></div>
+  <div class="hud-row"><span>IP</span><b id="hudIp">—</b></div>
+  <div class="hud-row"><span>STATUS</span><b style="color:var(--green)">ONLINE</b></div>
+</aside>
+
 <!-- NAV -->
 <nav>
   <div class="logo">root<span>@</span>ashish<span>:~$</span></div>
+  <div class="nav-clock" id="navClock">[ --:--:-- ]</div>
   <ul class="nav-links" id="navLinks">
     <li><a href="#about">about</a></li>
     <li><a href="#skills">skills</a></li>
@@ -511,21 +649,21 @@ footer span{color:var(--green)}
   </div>
 
   <div class="proj-grid">
-    <!-- REPO 1: management telegram bot -->
+    <!-- REPO 1 -->
     <div class="proj reveal">
       <span class="tag">TELEGRAM BOT</span>
       <h3>management-telegram-bot</h3>
       <p>Manage Telegram groups through a mini app — full group management support.</p>
       <a href="https://github.com/coder1568/management" target="_blank" rel="noopener" class="link">→ view_repo</a>
     </div>
-    <!-- REPO 2: ultimate vc bot -->
+    <!-- REPO 2 -->
     <div class="proj reveal">
       <span class="tag">VOICE CHAT</span>
       <h3>ultimate-vc-bot</h3>
       <p>Voice chat bot to listen music in voice chat — Telegram bot for music in VC.</p>
       <a href="https://github.com/coder1568/ultimate-vc-bot" target="_blank" rel="noopener" class="link">→ view_repo</a>
     </div>
-    <!-- REPO 3: nextjs ai chatbot -->
+    <!-- REPO 3 -->
     <div class="proj reveal">
       <span class="tag">AI / NEXT.JS</span>
       <h3>nextjs-ai-chatbot</h3>
@@ -560,7 +698,137 @@ footer span{color:var(--green)}
 </footer>
 
 <script>
-/* typing effect */
+/* ---------- BOOT SEQUENCE ---------- */
+const bootLines = [
+  "[>] initializing secure shell...",
+  "[>] loading kernel modules...",
+  "[>] bypassing firewall...",
+  "[>] decrypting profile.dat...",
+  "[>] access granted ✓"
+];
+const bootText = document.getElementById('bootText');
+let bootIdx = 0;
+
+function runBoot(){
+  if(bootIdx < bootLines.length){
+    const div = document.createElement('div');
+    div.className = 'boot-line';
+    div.textContent = bootLines[bootIdx];
+    bootText.appendChild(div);
+    bootIdx++;
+    setTimeout(runBoot, 260);
+  } else {
+    const cur = document.createElement('span');
+    cur.className = 'boot-cursor';
+    bootText.appendChild(cur);
+    setTimeout(()=>{
+      document.getElementById('boot').classList.add('done');
+      document.body.classList.remove('loading');
+    }, 550);
+  }
+}
+window.addEventListener('load', ()=>{
+  setTimeout(runBoot, 200);
+  setTimeout(()=>{ /* fallback */
+    document.getElementById('boot').classList.add('done');
+    document.body.classList.remove('loading');
+  }, 4000);
+});
+
+/* ---------- MATRIX RAIN ---------- */
+(function(){
+  const canvas = document.getElementById('matrix');
+  const ctx = canvas.getContext('2d');
+  let w, h, cols, drops;
+  const chars = "アカサタナハマヤラワ0123456789ABCDEFabcdef<>/\\{}[]$#@%&*";
+  const fontSize = 15;
+
+  function resize(){
+    w = canvas.width = innerWidth;
+    h = canvas.height = innerHeight;
+    cols = Math.floor(w / fontSize);
+    drops = Array(cols).fill(1);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  function draw(){
+    ctx.fillStyle = 'rgba(5,10,7,0.08)';
+    ctx.fillRect(0,0,w,h);
+    ctx.fillStyle = '#00ff9c';
+    ctx.font = fontSize + 'px monospace';
+    for(let i=0;i<cols;i++){
+      const ch = chars[Math.floor(Math.random()*chars.length)];
+      ctx.fillText(ch, i*fontSize, drops[i]*fontSize);
+      if(drops[i]*fontSize > h && Math.random() > 0.975){
+        drops[i] = 0;
+      }
+      drops[i]++;
+    }
+  }
+  setInterval(draw, 55);
+})();
+
+/* ---------- CUSTOM CURSOR ---------- */
+const dot = document.getElementById('cursorDot');
+const ring = document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e=>{
+  mx=e.clientX; my=e.clientY;
+  dot.style.transform=`translate(${mx}px,${my}px) translate(-50%,-50%)`;
+});
+(function ringFollow(){
+  rx += (mx-rx)*0.18;
+  ry += (my-ry)*0.18;
+  ring.style.transform=`translate(${rx}px,${ry}px) translate(-50%,-50%)`;
+  requestAnimationFrame(ringFollow);
+})();
+document.querySelectorAll('a,button,.burger,.proj,.stat,.skill-card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>ring.classList.add('hover'));
+  el.addEventListener('mouseleave',()=>ring.classList.remove('hover'));
+});
+
+/* ---------- SCROLL BAR ---------- */
+const sb = document.getElementById('scrollbar');
+window.addEventListener('scroll', ()=>{
+  const h = document.documentElement;
+  const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+  sb.style.width = pct + '%';
+});
+
+/* ---------- LIVE HUD ---------- */
+const hudCpu=document.getElementById('hudCpu'),
+      hudMem=document.getElementById('hudMem'),
+      hudUp=document.getElementById('hudUp'),
+      hudIp=document.getElementById('hudIp');
+let upSec = 0;
+function randIp(){
+  return [10, Math.floor(Math.random()*255), Math.floor(Math.random()*255), Math.floor(Math.random()*255)].join('.');
+}
+hudIp.textContent = randIp();
+setInterval(()=>{
+  hudCpu.textContent = (Math.floor(Math.random()*35)+8) + '%';
+  hudMem.textContent = (Math.floor(Math.random()*28)+42) + '%';
+  if(Math.random() > 0.8) hudIp.textContent = randIp();
+}, 1400);
+setInterval(()=>{
+  upSec++;
+  const m = String(Math.floor(upSec/60)).padStart(2,'0');
+  const s = String(upSec%60).padStart(2,'0');
+  hudUp.textContent = `${m}:${s}`;
+}, 1000);
+
+/* ---------- NAV CLOCK ---------- */
+function tickClock(){
+  const d = new Date();
+  const p = n => String(n).padStart(2,'0');
+  document.getElementById('navClock').textContent =
+    `[ ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())} ]`;
+}
+tickClock();
+setInterval(tickClock, 1000);
+
+/* ---------- TYPING EFFECT ---------- */
 const roles=["Ethical Hacker","Security Researcher","Full-Stack Developer","CTF Player"];
 let ri=0,ci=0,del=false;
 const el=document.getElementById('typed');
@@ -573,14 +841,14 @@ const el=document.getElementById('typed');
   setTimeout(type,sp);
 })();
 
-/* mobile nav */
+/* ---------- MOBILE NAV ---------- */
 const burger=document.getElementById('burger');
 const navLinks=document.getElementById('navLinks');
 burger.addEventListener('click',()=>navLinks.classList.toggle('open'));
 navLinks.querySelectorAll('a').forEach(a=>
   a.addEventListener('click',()=>navLinks.classList.remove('open')));
 
-/* scroll reveal + bars + counters */
+/* ---------- REVEAL + BARS + COUNTERS ---------- */
 const io=new IntersectionObserver(entries=>{
   entries.forEach(e=>{
     if(!e.isIntersecting)return;
@@ -604,7 +872,7 @@ const io=new IntersectionObserver(entries=>{
 
 document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
 
-/* subtle parallax glow on hero */
+/* ---------- PARALLAX GLOW ---------- */
 document.addEventListener('mousemove',e=>{
   const x=(e.clientX/innerWidth-.5)*18;
   const y=(e.clientY/innerHeight-.5)*18;
