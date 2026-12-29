@@ -55,9 +55,7 @@ body.alert .alert-banner{opacity:1;animation:alertPulse 1.2s infinite}
   50%{transform:translate(-50%,-50%) rotate(-8deg) scale(1.04)}}
 
 /* ---------- GLOBAL SHAKE ---------- */
-body.shake{
-  animation:globalShake .35s linear;
-}
+body.shake{animation:globalShake .35s linear}
 @keyframes globalShake{
   0%,100%{transform:translate(0,0)}
   20%{transform:translate(-2px,1px)}
@@ -80,10 +78,7 @@ body.shake{
   color:var(--green);
   text-shadow:0 0 10px rgba(0,255,156,.5);
 }
-.boot-line{
-  margin-bottom:6px;opacity:0;
-  animation:bootIn .05s forwards;
-}
+.boot-line{margin-bottom:6px;opacity:0;animation:bootIn .05s forwards}
 @keyframes bootIn{to{opacity:1}}
 .boot-cursor{
   display:inline-block;width:9px;height:1em;
@@ -192,7 +187,6 @@ nav{
 }
 @media(max-width:1000px){.nav-clock{display:none}}
 
-/* Sound toggle */
 .sound-toggle{
   position:absolute;right:6vw;top:50%;transform:translateY(-50%);
   background:transparent;border:1px solid rgba(0,255,156,.3);
@@ -234,6 +228,36 @@ nav{
 .hud-row{display:flex;justify-content:space-between;color:var(--muted)}
 .hud-row b{color:var(--green);font-weight:600}
 @media(max-width:1200px){.hud{display:none}}
+
+/* ---------- THREAT MAP ---------- */
+.threat-map{
+  position:fixed;right:18px;bottom:60px;
+  z-index:40;
+  width:172px;
+  background:rgba(5,14,9,.8);
+  border:1px solid rgba(0,255,156,.22);
+  border-radius:6px;
+  padding:10px;
+  backdrop-filter:blur(8px);
+  box-shadow:0 0 30px rgba(0,255,156,.08);
+  display:none;
+}
+@media(min-width:1201px){.threat-map{display:block}}
+.tm-title{
+  color:var(--green);font-size:.58rem;letter-spacing:2px;
+  margin-bottom:6px;display:flex;justify-content:space-between;
+}
+.tm-title span{color:var(--red)}
+.threat-map svg{width:100%;height:90px;display:block}
+.threat-map .ping{
+  fill:var(--red);
+  animation:pingPulse 1.6s infinite;
+  transform-origin:center;
+}
+@keyframes pingPulse{
+  0%,100%{opacity:.4;r:1.2}
+  50%{opacity:1;r:2.2}
+}
 
 /* ---------- HERO ---------- */
 .hero{
@@ -581,6 +605,216 @@ footer span{color:var(--green)}
 .ticker-track span b{color:var(--red);font-weight:600}
 @keyframes tickerScroll{to{transform:translateX(-100%)}}
 
+/* ---------- HIRE ME BOT ---------- */
+.bot-fab{
+  position:fixed;right:22px;bottom:80px;
+  z-index:60;
+  width:54px;height:54px;border-radius:50%;
+  background:var(--green);
+  color:#04120c;
+  border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 30px var(--green),0 0 60px rgba(0,255,156,.3);
+  transition:.3s;
+  animation:botPulse 2s infinite;
+}
+@keyframes botPulse{
+  0%,100%{box-shadow:0 0 30px var(--green),0 0 60px rgba(0,255,156,.3)}
+  50%{box-shadow:0 0 40px var(--green),0 0 80px rgba(0,255,156,.5)}
+}
+.bot-fab:hover{transform:scale(1.1)}
+.bot-fab svg{width:26px;height:26px;fill:#04120c}
+
+.bot-window{
+  position:fixed;right:22px;bottom:150px;
+  z-index:60;
+  width:min(340px,90vw);
+  background:rgba(5,14,9,.96);
+  border:1px solid var(--green);
+  border-radius:8px;
+  box-shadow:0 0 40px rgba(0,255,156,.25);
+  backdrop-filter:blur(10px);
+  opacity:0;visibility:hidden;transform:translateY(20px);
+  transition:.3s;
+  overflow:hidden;
+}
+.bot-window.show{opacity:1;visibility:visible;transform:none}
+.bot-head{
+  background:rgba(0,255,156,.1);
+  padding:11px 14px;
+  border-bottom:1px solid rgba(0,255,156,.25);
+  display:flex;align-items:center;gap:8px;
+  font-size:.72rem;letter-spacing:1px;color:var(--green);
+}
+.bot-head .dot{
+  width:7px;height:7px;border-radius:50%;background:var(--green);
+  box-shadow:0 0 8px var(--green);
+  animation:pulseDot 1.4s infinite;
+}
+.bot-body{
+  padding:14px;
+  max-height:240px;overflow-y:auto;
+  font-size:.78rem;
+  display:flex;flex-direction:column;gap:10px;
+}
+.bot-msg{
+  padding:9px 12px;border-radius:6px;
+  max-width:85%;
+  line-height:1.4;
+}
+.bot-msg.bot{
+  background:rgba(0,255,156,.12);
+  border:1px solid rgba(0,255,156,.25);
+  color:var(--text);
+  align-self:flex-start;
+}
+.bot-msg.user{
+  background:rgba(0,255,156,.03);
+  border:1px solid rgba(0,255,156,.15);
+  color:var(--muted);
+  align-self:flex-end;
+}
+.bot-options{
+  padding:0 14px 14px;
+  display:flex;flex-wrap:wrap;gap:6px;
+}
+.bot-options button{
+  background:rgba(0,255,156,.08);
+  border:1px solid rgba(0,255,156,.35);
+  color:var(--green);
+  font-family:'JetBrains Mono',monospace;
+  font-size:.68rem;letter-spacing:.5px;
+  padding:7px 12px;border-radius:4px;cursor:pointer;
+  transition:.2s;
+}
+.bot-options button:hover{
+  background:rgba(0,255,156,.2);
+  box-shadow:0 0 12px rgba(0,255,156,.3);
+}
+
+/* ---------- HACK GAME OVERLAY ---------- */
+.hack-game{
+  position:fixed;inset:0;z-index:9993;
+  background:rgba(2,6,4,.96);
+  display:none;align-items:center;justify-content:center;
+  backdrop-filter:blur(8px);
+}
+.hack-game.show{display:flex}
+.hg-box{
+  width:min(540px,92vw);
+  background:rgba(5,14,9,.98);
+  border:1px solid var(--green);
+  border-radius:8px;
+  padding:24px;
+  box-shadow:0 0 60px rgba(0,255,156,.3);
+  font-size:.82rem;
+  position:relative;
+}
+.hg-title{
+  font-family:'Orbitron',sans-serif;font-size:.95rem;letter-spacing:3px;
+  color:var(--green);margin-bottom:14px;
+  display:flex;justify-content:space-between;align-items:center;
+  border-bottom:1px solid rgba(0,255,156,.2);
+  padding-bottom:10px;
+}
+.hg-title .stage{color:var(--muted);font-size:.7rem}
+.hg-hud{
+  display:flex;justify-content:space-between;
+  font-size:.68rem;letter-spacing:1.5px;
+  margin-bottom:12px;color:var(--muted);
+}
+.hg-hud b{color:var(--green)}
+.hg-hud .danger{color:var(--red)}
+.hg-timer{
+  height:4px;background:rgba(0,255,156,.12);
+  border-radius:2px;overflow:hidden;margin-bottom:14px;
+}
+.hg-timer i{
+  display:block;height:100%;width:100%;
+  background:linear-gradient(90deg,var(--green-dim),var(--green));
+  box-shadow:0 0 10px var(--green);
+  transition:width .1s linear;
+}
+.hg-timer.warn i{background:linear-gradient(90deg,#cc1133,var(--red));box-shadow:0 0 10px var(--red)}
+.hg-log{
+  min-height:130px;max-height:220px;overflow-y:auto;
+  margin-bottom:14px;
+  color:var(--muted);
+  white-space:pre-wrap;
+  font-size:.78rem;
+  padding:8px;border:1px solid rgba(0,255,156,.1);border-radius:4px;
+  background:rgba(0,0,0,.3);
+}
+.hg-log .green{color:var(--green)}
+.hg-log .red{color:var(--red)}
+.hg-log .amber{color:var(--amber)}
+.hg-log .big{font-size:1rem;letter-spacing:2px}
+.hg-input{
+  display:flex;align-items:center;gap:8px;
+  border-top:1px solid rgba(0,255,156,.15);
+  padding-top:12px;
+}
+.hg-input span{color:var(--green);font-size:.78rem}
+.hg-input input{
+  flex:1;background:transparent;border:none;outline:none;
+  color:var(--text);font-family:'JetBrains Mono',monospace;font-size:.82rem;
+}
+.hg-close{
+  background:transparent;border:1px solid rgba(255,56,96,.4);
+  color:var(--red);font-family:'JetBrains Mono',monospace;
+  font-size:.68rem;padding:5px 12px;border-radius:3px;cursor:pointer;
+  margin-top:12px;transition:.2s;
+}
+.hg-close:hover{background:rgba(255,56,96,.15)}
+
+.hg-result{
+  text-align:center;padding:8px 0;
+  display:none;
+}
+.hg-result.show{display:block}
+.hg-result h3{
+  font-family:'Orbitron',sans-serif;font-size:1.4rem;
+  letter-spacing:4px;margin-bottom:8px;
+}
+.hg-result.win h3{color:var(--green);text-shadow:0 0 20px var(--green)}
+.hg-result.lose h3{color:var(--red);text-shadow:0 0 20px var(--red)}
+.hg-result p{font-size:.78rem;color:var(--muted);margin-bottom:14px}
+.hg-result button{
+  background:var(--green);color:#04120c;
+  border:none;font-family:'JetBrains Mono',monospace;
+  font-size:.78rem;font-weight:600;letter-spacing:1px;
+  padding:9px 22px;border-radius:3px;cursor:pointer;
+  transition:.2s;
+}
+.hg-result button:hover{box-shadow:0 0 20px var(--green)}
+
+/* ---------- TYPING EASTER EGG ---------- */
+.typing-egg{
+  position:fixed;inset:0;z-index:9992;
+  background:rgba(2,6,4,.95);
+  display:none;align-items:center;justify-content:center;
+  flex-direction:column;gap:20px;
+  backdrop-filter:blur(8px);
+}
+.typing-egg.show{display:flex}
+.typing-egg h2{
+  font-family:'Orbitron',sans-serif;
+  font-size:clamp(1.8rem,6vw,3.5rem);
+  letter-spacing:6px;
+  color:var(--green);
+  text-shadow:0 0 30px var(--green);
+  animation:eggGlitch 2s infinite;
+}
+@keyframes eggGlitch{
+  0%,90%,100%{transform:translate(0,0);color:var(--green)}
+  92%{transform:translate(-3px,2px);color:var(--red)}
+  94%{transform:translate(3px,-2px);color:var(--amber)}
+  96%{transform:translate(-2px,-1px);color:var(--green)}
+}
+.typing-egg p{
+  color:var(--muted);font-size:.78rem;letter-spacing:2px;
+}
+
 /* mobile */
 @media(max-width:820px){
   .about-grid{grid-template-columns:1fr}
@@ -595,6 +829,8 @@ footer span{color:var(--green)}
   .nav-links li{padding:14px 22px}
   .burger{display:flex}
   .ticker{font-size:.58rem}
+  .bot-window{right:12px;bottom:140px}
+  .bot-fab{right:12px;bottom:70px}
 }
 </style>
 </head>
@@ -626,6 +862,21 @@ footer span{color:var(--green)}
   <div class="hud-row"><span>ENC</span><b>AES-256</b></div>
   <div class="hud-row"><span>IP</span><b id="hudIp">—</b></div>
   <div class="hud-row"><span>STATUS</span><b style="color:var(--green)">ONLINE</b></div>
+</aside>
+
+<!-- THREAT MAP -->
+<aside class="threat-map">
+  <div class="tm-title"><span>LIVE THREAT MAP</span><span id="tmCount">0</span></div>
+  <svg viewBox="0 0 160 90">
+    <g fill="rgba(0,255,156,.15)">
+      <path d="M10 30 Q30 18 60 22 Q90 16 120 26 Q140 30 150 42 Q148 58 130 66 Q100 74 70 70 Q40 72 20 60 Q6 48 10 30Z"/>
+    </g>
+    <circle class="ping" cx="25" cy="35" r="1.5" style="animation-delay:0s"/>
+    <circle class="ping" cx="70" cy="28" r="1.5" style="animation-delay:.4s"/>
+    <circle class="ping" cx="115" cy="38" r="1.5" style="animation-delay:.8s"/>
+    <circle class="ping" cx="50" cy="55" r="1.5" style="animation-delay:1.2s"/>
+    <circle class="ping" cx="135" cy="50" r="1.5" style="animation-delay:1.6s"/>
+  </svg>
 </aside>
 
 <!-- NAV -->
@@ -826,6 +1077,53 @@ footer span{color:var(--green)}
   <div class="ticker-track" id="tickerTrack"></div>
 </div>
 
+<!-- HIRE ME BOT -->
+<button class="bot-fab" id="botFab" title="Chat with me">
+  <svg viewBox="0 0 24 24"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-1H1a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2M7.5 13A2.5 2.5 0 0 0 5 15.5A2.5 2.5 0 0 0 7.5 18a2.5 2.5 0 0 0 2.5-2.5A2.5 2.5 0 0 0 7.5 13m9 0a2.5 2.5 0 0 0-2.5 2.5a2.5 2.5 0 0 0 2.5 2.5a2.5 2.5 0 0 0 2.5-2.5a2.5 2.5 0 0 0-2.5-2.5z"/></svg>
+</button>
+
+<div class="bot-window" id="botWindow">
+  <div class="bot-head">
+    <span class="dot"></span>
+    <span>ASHISH BOT — online</span>
+  </div>
+  <div class="bot-body" id="botBody"></div>
+  <div class="bot-options" id="botOptions"></div>
+</div>
+
+<!-- HACK GAME -->
+<div class="hack-game" id="hackGame">
+  <div class="hg-box">
+    <div class="hg-title">
+      <span>HACK THE MAINFRAME</span>
+      <span class="stage" id="hgStage">READY</span>
+    </div>
+    <div class="hg-hud">
+      <span>STAGE <b id="hgStageNum">1</b>/4</span>
+      <span>TIME <b id="hgTime">30</b>s</span>
+      <span>TRACE <b id="hgTrace">0</b>/3</span>
+    </div>
+    <div class="hg-timer" id="hgTimerWrap"><i id="hgTimerBar"></i></div>
+    <div class="hg-log" id="hgLog"></div>
+    <div class="hg-input" id="hgInputWrap">
+      <span>root@ashish:~$</span>
+      <input type="text" id="hgInput" autocomplete="off" spellcheck="false" placeholder="type your answer...">
+    </div>
+    <div class="hg-result" id="hgResult">
+      <h3 id="hgResultTitle">ACCESS GRANTED</h3>
+      <p id="hgResultMsg">you cracked the mainframe</p>
+      <button id="hgRestart">PLAY AGAIN</button>
+    </div>
+    <button class="hg-close" id="hgClose">EXIT GAME</button>
+  </div>
+</div>
+
+<!-- TYPING EASTER EGG -->
+<div class="typing-egg" id="typingEgg">
+  <h2>ASHISH WAS HERE</h2>
+  <p>decryption complete — welcome to the matrix</p>
+</div>
+
 <script>
 /* ---------- BOOT SEQUENCE ---------- */
 const bootLines = [
@@ -1019,7 +1317,7 @@ setInterval(()=>{
   setTimeout(()=>document.body.classList.remove('shake'), 400);
 }, 9000);
 
-/* ---------- KONAMI CODE EASTER EGG ---------- */
+/* ---------- KONAMI CODE ---------- */
 const konami = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
 let konamiIdx = 0;
 document.addEventListener('keydown', e=>{
@@ -1071,7 +1369,6 @@ function beep(freq=800, dur=0.06){
   }catch(e){}
 }
 
-/* hover beep for buttons */
 document.querySelectorAll('a,button,.proj').forEach(el=>{
   el.addEventListener('mouseenter', ()=>beep(1200, 0.03));
 });
@@ -1096,7 +1393,7 @@ const commands = {
     {t:"  projects → see projects", c:""},
     {t:"  contact  → contact info", c:""},
     {t:"  scan     → fake port scan", c:""},
-    {t:"  hack     → try to hack", c:""},
+    {t:"  hack     → START HACKING GAME", c:"amber"},
     {t:"  clear    → clear terminal", c:""}
   ],
   whoami: ()=> [
@@ -1124,11 +1421,10 @@ const commands = {
     {t:"[+] port 443 open (https)", c:""},
     {t:"[!] 3 services detected", c:"green"}
   ],
-  hack: ()=> [
-    {t:"$ sudo hack --target mainframe", c:""},
-    {t:"[!] ACCESS DENIED", c:"red"},
-    {t:"[!] nice try 😏", c:"red"}
-  ],
+  hack: ()=> {
+    startHackGame();
+    return [{t:"[!] starting hack sequence...", c:"amber"}];
+  },
   clear: ()=> { mtOut.innerHTML=''; return []; }
 };
 
@@ -1146,6 +1442,332 @@ mtInput.addEventListener('keydown', e=>{
     out.forEach(line=>mtPrint(line.t, line.c));
   } else {
     mtPrint(`command not found: ${cmd} — try 'help'`, 'red');
+  }
+});
+
+/* ---------- HACK GAME ---------- */
+const hackGame = document.getElementById('hackGame');
+const hgLog = document.getElementById('hgLog');
+const hgInput = document.getElementById('hgInput');
+const hgInputWrap = document.getElementById('hgInputWrap');
+const hgStage = document.getElementById('hgStage');
+const hgStageNum = document.getElementById('hgStageNum');
+const hgTime = document.getElementById('hgTime');
+const hgTrace = document.getElementById('hgTrace');
+const hgTimerWrap = document.getElementById('hgTimerWrap');
+const hgTimerBar = document.getElementById('hgTimerBar');
+const hgResult = document.getElementById('hgResult');
+const hgResultTitle = document.getElementById('hgResultTitle');
+const hgResultMsg = document.getElementById('hgResultMsg');
+
+let hgCurrent = 0;
+let hgTimerInterval = null;
+let hgTimeLeft = 30;
+let hgTraceCount = 0;
+let hgAnswer = null;
+let hgStageActive = false;
+let hgGameOver = false;
+
+function hgPrint(txt, cls=''){
+  const d = document.createElement('div');
+  if(cls) d.className = cls;
+  d.textContent = txt;
+  hgLog.appendChild(d);
+  hgLog.scrollTop = hgLog.scrollHeight;
+}
+
+function hgUpdateHud(){
+  hgStageNum.textContent = hgCurrent + 1;
+  hgTime.textContent = hgTimeLeft;
+  hgTrace.textContent = hgTraceCount;
+  hgTrace.classList.toggle('danger', hgTraceCount >= 2);
+  hgTimerBar.style.width = (hgTimeLeft / 30 * 100) + '%';
+  hgTimerWrap.classList.toggle('warn', hgTimeLeft <= 10);
+}
+
+function hgClearTimer(){
+  if(hgTimerInterval){ clearInterval(hgTimerInterval); hgTimerInterval = null; }
+}
+
+function hgStartTimer(){
+  hgClearTimer();
+  hgTimeLeft = 30;
+  hgUpdateHud();
+  hgTimerInterval = setInterval(()=>{
+    if(!hgStageActive) return;
+    hgTimeLeft--;
+    hgUpdateHud();
+    if(hgTimeLeft <= 0){
+      hgClearTimer();
+      hgTraceCount++;
+      hgUpdateHud();
+      beep(150, 0.3);
+      if(hgTraceCount >= 3){
+        hgEndGame(false, "time ran out — trace completed");
+      } else {
+        hgPrint("[!] TIME UP — trace +1", "red");
+        hgStageActive = false;
+        setTimeout(()=>hgNextStage(), 600);
+      }
+    }
+  }, 1000);
+}
+
+function hgEndGame(win, msg){
+  hgStageActive = false;
+  hgClearTimer();
+  hgGameOver = true;
+  hgInputWrap.style.display = 'none';
+  hgResult.classList.add('show');
+  hgResult.classList.remove('win', 'lose');
+  if(win){
+    hgResult.classList.add('win');
+    hgResultTitle.textContent = "ACCESS GRANTED";
+    hgResultMsg.textContent = "you cracked the mainframe — legend 😎";
+    beep(900, 0.15);
+    setTimeout(()=>beep(1300, 0.15), 150);
+    setTimeout(()=>beep(1700, 0.3), 300);
+  } else {
+    hgResult.classList.add('lose');
+    hgResultTitle.textContent = "TRACE DETECTED";
+    hgResultMsg.textContent = msg || "system locked you out";
+    beep(200, 0.3);
+    setTimeout(()=>beep(150, 0.3), 150);
+  }
+}
+
+const hackStages = [
+  {
+    name: "PASSWORD CRACK",
+    stage: "STAGE 1/4",
+    setup: ()=>{
+      hgAnswer = String(Math.floor(Math.random()*900)+100);
+      hgPrint("> target password: 3-digit pin", "");
+      hgPrint("> hint: between 100 and 999", "");
+      hgPrint("> type your guess...", "amber");
+    },
+    check: (val)=>{
+      if(val === hgAnswer) return true;
+      if(!/^\d{3}$/.test(val)){
+        hgPrint("[!] enter a 3-digit number", "red");
+        return false;
+      }
+      if(parseInt(val) < parseInt(hgAnswer)) hgPrint("[!] too low", "red");
+      else hgPrint("[!] too high", "red");
+      return false;
+    }
+  },
+  {
+    name: "FIREWALL BYPASS",
+    stage: "STAGE 2/4",
+    setup: ()=>{
+      const seq = [];
+      for(let i=0;i<4;i++) seq.push(Math.floor(Math.random()*9)+1);
+      hgAnswer = seq.join('');
+      hgPrint("> firewall requires sequence", "");
+      hgPrint("> remember this sequence: " + hgAnswer, "green");
+      hgPrint("> typing in 3... 2... 1...", "amber");
+      setTimeout(()=>{
+        if(hgGameOver) return;
+        hgLog.innerHTML = '';
+        hgPrint("> sequence hidden. type it now:", "amber");
+      }, 2500);
+    },
+    check: (val)=>{
+      if(val === hgAnswer) return true;
+      hgPrint("[!] wrong sequence", "red");
+      return false;
+    }
+  },
+  {
+    name: "ROOT ACCESS",
+    stage: "STAGE 3/4",
+    setup: ()=>{
+      hgAnswer = "root";
+      hgPrint("> encryption key required", "");
+      hgPrint("> hint: default unix superuser name", "");
+      hgPrint("> type answer...", "amber");
+    },
+    check: (val)=>{
+      if(val.toLowerCase() === hgAnswer) return true;
+      hgPrint("[!] access denied — wrong key", "red");
+      return false;
+    }
+  },
+  {
+    name: "COVER TRACKS",
+    stage: "STAGE 4/4",
+    setup: ()=>{
+      hgAnswer = "wipe";
+      hgPrint("> logs full — need to erase", "");
+      hgPrint("> type 'wipe' to finish", "amber");
+    },
+    check: (val)=>{
+      if(val.toLowerCase() === hgAnswer) return true;
+      hgPrint("[!] type 'wipe' to erase logs", "red");
+      return false;
+    }
+  }
+];
+
+function hgStartStage(){
+  const st = hackStages[hgCurrent];
+  hgStage.textContent = st.stage;
+  hgStageActive = true;
+  hgUpdateHud();
+  hgStartTimer();
+  st.setup();
+}
+
+function hgNextStage(){
+  hgCurrent++;
+  if(hgCurrent >= hackStages.length){
+    hgEndGame(true);
+  } else {
+    hgLog.innerHTML = '';
+    hgPrint("> stage cleared ✓ moving on...", "green");
+    setTimeout(()=>{
+      if(hgGameOver) return;
+      hgStartStage();
+    }, 500);
+  }
+}
+
+function startHackGame(){
+  hackGame.classList.add('show');
+  hgLog.innerHTML = '';
+  hgResult.classList.remove('show');
+  hgInputWrap.style.display = 'flex';
+  hgCurrent = 0;
+  hgTraceCount = 0;
+  hgGameOver = false;
+  hgTimeLeft = 30;
+  hgStageNum.textContent = 1;
+  hgStage.textContent = hackStages[0].stage;
+  hgTrace.textContent = 0;
+  hgTime.textContent = 30;
+  hgTimerBar.style.width = '100%';
+  hgTimerWrap.classList.remove('warn');
+  hgLog.innerHTML = '';
+  hgStartStage();
+  hgInput.value = '';
+  setTimeout(()=>hgInput.focus(), 200);
+}
+
+hgInput.addEventListener('keydown', e=>{
+  if(e.key !== 'Enter' || !hgStageActive) return;
+  const val = hgInput.value.trim();
+  hgInput.value = '';
+  if(!val) return;
+
+  hgPrint('root@ashish:~$ ' + val, 'green');
+  beep(1400, 0.04);
+
+  const st = hackStages[hgCurrent];
+  if(st.check(val)){
+    hgStageActive = false;
+    hgClearTimer();
+    hgPrint("[✓] stage cleared", "green");
+    beep(1100, 0.1);
+    hgNextStage();
+  } else {
+    hgTraceCount++;
+    hgUpdateHud();
+    beep(300, 0.1);
+    if(hgTraceCount >= 3){
+      hgEndGame(false, "too many wrong attempts — trace completed");
+    }
+  }
+});
+
+document.getElementById('hgClose').addEventListener('click', ()=>{
+  hackGame.classList.remove('show');
+  hgStageActive = false;
+  hgGameOver = true;
+  hgClearTimer();
+});
+
+document.getElementById('hgRestart').addEventListener('click', ()=>{
+  startHackGame();
+});
+
+/* ---------- HIRE ME BOT ---------- */
+const botFab = document.getElementById('botFab');
+const botWindow = document.getElementById('botWindow');
+const botBody = document.getElementById('botBody');
+const botOptions = document.getElementById('botOptions');
+
+const botReplies = {
+  projects: "Check out my projects: management-telegram-bot, ultimate-vc-bot, and nextjs-ai-chatbot. Scroll down to Projects section for links!",
+  skills: "I work on Penetration Testing, Full-Stack Dev, Linux & Shell, and CTF & Recon.",
+  contact: "You can reach me at ashishdutt983@gmail.com or via GitHub (odutt4440-cmyk / coder1568).",
+  hi: "Hey! 👋 Nice to meet you. Want to see my projects or get in touch?",
+  hire: "Available for freelance & collaborations. Drop me a mail at ashishdutt983@gmail.com!"
+};
+
+const botOptionMap = [
+  {label:"See projects", key:"projects"},
+  {label:"Skills", key:"skills"},
+  {label:"Contact", key:"contact"},
+  {label:"Just say hi", key:"hi"},
+  {label:"Hire you?", key:"hire"}
+];
+
+function botAdd(text, who){
+  const d = document.createElement('div');
+  d.className = 'bot-msg ' + who;
+  d.textContent = text;
+  botBody.appendChild(d);
+  botBody.scrollTop = botBody.scrollHeight;
+}
+
+function botReset(){
+  botBody.innerHTML = '';
+  botOptions.innerHTML = '';
+  botAdd("Hey! I'm Ashish's bot. What would you like to know?", 'bot');
+  botOptionMap.forEach(o=>{
+    const b = document.createElement('button');
+    b.textContent = o.label;
+    b.addEventListener('click', ()=>{
+      botAdd(o.label, 'user');
+      setTimeout(()=>botAdd(botReplies[o.key], 'bot'), 300);
+    });
+    botOptions.appendChild(b);
+  });
+}
+
+botFab.addEventListener('click', ()=>{
+  const open = botWindow.classList.toggle('show');
+  if(open && botBody.children.length === 0) botReset();
+  beep(700, 0.05);
+});
+
+/* ---------- TYPING EASTER EGG ---------- */
+const typingEgg = document.getElementById('typingEgg');
+let keyBuffer = [];
+let lastKeyTime = 0;
+let eggShown = false;
+
+document.addEventListener('keydown', e=>{
+  if(document.activeElement.tagName === 'INPUT') return;
+  const now = Date.now();
+  if(now - lastKeyTime > 1000) keyBuffer = [];
+  lastKeyTime = now;
+
+  if(e.key.length === 1){
+    keyBuffer.push(e.key);
+    if(keyBuffer.length > 20) keyBuffer.shift();
+    if(keyBuffer.slice(-5).join('').toLowerCase() === 'ashis' && !eggShown){
+      eggShown = true;
+      typingEgg.classList.add('show');
+      beep(600, 0.15);
+      setTimeout(()=>beep(900, 0.15), 150);
+      setTimeout(()=>beep(1300, 0.25), 300);
+      setTimeout(()=>{
+        typingEgg.classList.remove('show');
+        eggShown = false;
+      }, 3000);
+    }
   }
 });
 
@@ -1169,6 +1791,14 @@ function buildTicker(){
   tickerTrack.innerHTML = html;
 }
 buildTicker();
+
+/* ---------- THREAT MAP PING COUNTER ---------- */
+let tmCount = 0;
+const tmCountEl = document.getElementById('tmCount');
+setInterval(()=>{
+  tmCount++;
+  tmCountEl.textContent = tmCount;
+}, 2200);
 </script>
 </body>
 </html>
