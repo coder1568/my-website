@@ -28,6 +28,44 @@ body{
 }
 body.loading{overflow:hidden}
 
+/* ---------- RED ALERT MODE ---------- */
+body.alert{
+  --green:#ff3860;
+  --green-dim:#cc1133;
+  --green-glow:rgba(255,56,96,.5);
+  --text:#ffd6de;
+  --muted:#8a3a4c;
+}
+body.alert .bg-scan::after{
+  background:linear-gradient(to bottom,transparent,rgba(255,56,96,.12),transparent);
+}
+.alert-banner{
+  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-8deg);
+  z-index:9990;pointer-events:none;
+  font-family:'Orbitron',sans-serif;font-weight:900;
+  font-size:clamp(2rem,9vw,6rem);letter-spacing:8px;
+  color:rgba(255,56,96,.14);
+  border:4px solid rgba(255,56,96,.14);
+  padding:20px 40px;border-radius:6px;
+  opacity:0;transition:opacity .4s;
+  white-space:nowrap;
+}
+body.alert .alert-banner{opacity:1;animation:alertPulse 1.2s infinite}
+@keyframes alertPulse{0%,100%{transform:translate(-50%,-50%) rotate(-8deg) scale(1)}
+  50%{transform:translate(-50%,-50%) rotate(-8deg) scale(1.04)}}
+
+/* ---------- GLOBAL SHAKE ---------- */
+body.shake{
+  animation:globalShake .35s linear;
+}
+@keyframes globalShake{
+  0%,100%{transform:translate(0,0)}
+  20%{transform:translate(-2px,1px)}
+  40%{transform:translate(2px,-1px)}
+  60%{transform:translate(-1px,-2px)}
+  80%{transform:translate(1px,2px)}
+}
+
 /* ---------- BOOT SEQUENCE ---------- */
 #boot{
   position:fixed;inset:0;z-index:9999;
@@ -85,6 +123,7 @@ body.loading{overflow:hidden}
   background:
     radial-gradient(600px 400px at 20% 10%,rgba(0,255,156,.10),transparent 60%),
     radial-gradient(700px 500px at 85% 80%,rgba(0,255,156,.07),transparent 60%);
+  transition:transform .15s linear;
 }
 .bg-scan{
   position:fixed;inset:0;z-index:-1;pointer-events:none;
@@ -108,12 +147,7 @@ body.loading{overflow:hidden}
   transform:translate(-50%,-50%) scale(1);
   animation:rippleOut .7s ease-out forwards;
 }
-@keyframes rippleOut{
-  to{
-    transform:translate(-50%,-50%) scale(9);
-    opacity:0;
-  }
-}
+@keyframes rippleOut{to{transform:translate(-50%,-50%) scale(9);opacity:0}}
 
 /* ---------- TRAIL ---------- */
 .trail{
@@ -124,9 +158,7 @@ body.loading{overflow:hidden}
   transform:translate(-50%,-50%);
   animation:trailFade .5s ease-out forwards;
 }
-@keyframes trailFade{
-  to{opacity:0;transform:translate(-50%,-50%) scale(.2)}
-}
+@keyframes trailFade{to{opacity:0;transform:translate(-50%,-50%) scale(.2)}}
 
 /* ---------- NAV ---------- */
 nav{
@@ -159,6 +191,19 @@ nav{
   opacity:.7;
 }
 @media(max-width:1000px){.nav-clock{display:none}}
+
+/* Sound toggle */
+.sound-toggle{
+  position:absolute;right:6vw;top:50%;transform:translateY(-50%);
+  background:transparent;border:1px solid rgba(0,255,156,.3);
+  color:var(--green);font-family:'JetBrains Mono',monospace;
+  font-size:.7rem;letter-spacing:1px;padding:6px 10px;
+  border-radius:2px;cursor:pointer;transition:.25s;
+  display:flex;align-items:center;gap:6px;
+}
+.sound-toggle:hover{border-color:var(--green);box-shadow:0 0 14px rgba(0,255,156,.2)}
+.sound-toggle svg{width:12px;height:12px;fill:var(--green)}
+@media(max-width:820px){.sound-toggle{right:70px}}
 
 /* ---------- LIVE HUD ---------- */
 .hud{
@@ -314,6 +359,47 @@ h1.glitch::after{
   padding:2px 7px;border-radius:2px;
   background:var(--green);color:#04120c;font-weight:700;
 }
+
+/* ---------- INTERACTIVE MINI TERMINAL ---------- */
+.mini-term{
+  margin-top:34px;
+  width:min(520px,90vw);
+  background:rgba(8,18,13,.8);
+  border:1px solid rgba(0,255,156,.25);
+  border-radius:6px;
+  padding:14px 16px;
+  text-align:left;
+  font-size:.78rem;
+  box-shadow:0 0 30px rgba(0,255,156,.08);
+  backdrop-filter:blur(6px);
+}
+.mini-term .mt-head{
+  color:var(--green);font-size:.62rem;letter-spacing:2px;
+  margin-bottom:8px;opacity:.8;
+  display:flex;justify-content:space-between;
+  border-bottom:1px dashed rgba(0,255,156,.2);
+  padding-bottom:6px;
+}
+.mini-term .mt-out{
+  min-height:60px;max-height:120px;overflow-y:auto;
+  margin-bottom:8px;
+  color:var(--muted);
+  white-space:pre-wrap;
+}
+.mini-term .mt-out .green{color:var(--green)}
+.mini-term .mt-out .red{color:var(--red)}
+.mini-term .mt-in{
+  display:flex;align-items:center;gap:6px;
+  border-top:1px solid rgba(0,255,156,.15);
+  padding-top:8px;
+}
+.mini-term .mt-in span{color:var(--green)}
+.mini-term input{
+  background:transparent;border:none;outline:none;
+  color:var(--text);font-family:'JetBrains Mono',monospace;
+  font-size:.78rem;flex:1;
+}
+.mini-term input::placeholder{color:var(--muted);opacity:.6}
 
 .scroll-hint{
   position:absolute;bottom:28px;left:50%;transform:translateX(-50%);
@@ -474,6 +560,27 @@ footer span{color:var(--green)}
 .reveal{opacity:0;transform:translateY(30px);transition:.8s cubic-bezier(.2,.8,.2,1)}
 .reveal.in{opacity:1;transform:none}
 
+/* ---------- THREAT FEED TICKER ---------- */
+.ticker{
+  position:fixed;bottom:0;left:0;right:0;z-index:45;
+  background:rgba(5,10,7,.92);
+  border-top:1px solid rgba(0,255,156,.2);
+  overflow:hidden;
+  height:26px;
+  display:flex;align-items:center;
+  font-size:.65rem;letter-spacing:1px;
+  color:var(--green);
+  backdrop-filter:blur(8px);
+}
+.ticker-track{
+  display:inline-flex;white-space:nowrap;
+  animation:tickerScroll 30s linear infinite;
+  padding-left:100%;
+}
+.ticker-track span{margin-right:60px;opacity:.7}
+.ticker-track span b{color:var(--red);font-weight:600}
+@keyframes tickerScroll{to{transform:translateX(-100%)}}
+
 /* mobile */
 @media(max-width:820px){
   .about-grid{grid-template-columns:1fr}
@@ -487,10 +594,13 @@ footer span{color:var(--green)}
   .nav-links.open{transform:none}
   .nav-links li{padding:14px 22px}
   .burger{display:flex}
+  .ticker{font-size:.58rem}
 }
 </style>
 </head>
 <body class="loading">
+
+<div class="alert-banner" id="alertBanner">⚠ BREACH DETECTED ⚠</div>
 
 <!-- BOOT SEQUENCE -->
 <div id="boot">
@@ -528,6 +638,10 @@ footer span{color:var(--green)}
     <li><a href="#projects">projects</a></li>
     <li><a href="#contact">contact</a></li>
   </ul>
+  <button class="sound-toggle" id="soundBtn" title="Toggle sound">
+    <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05a4.5 4.5 0 0 0 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+    <span id="soundLabel">OFF</span>
+  </button>
   <div class="burger" id="burger"><div></div><div></div><div></div></div>
 </nav>
 
@@ -563,6 +677,18 @@ footer span{color:var(--green)}
       <svg viewBox="0 0 24 24"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.41-5.26 5.69.41.35.78 1.05.78 2.12v3.14c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
       GitHub Profile <span class="badge">02</span>
     </a>
+  </div>
+
+  <!-- INTERACTIVE MINI TERMINAL -->
+  <div class="mini-term">
+    <div class="mt-head"><span>MINI TERMINAL</span><span>type "help"</span></div>
+    <div class="mt-out" id="mtOut">
+      <div><span class="green">root@ashish:~$</span> Welcome. Type <span class="green">help</span> to see commands.</div>
+    </div>
+    <div class="mt-in">
+      <span>root@ashish:~$</span>
+      <input type="text" id="mtInput" placeholder="enter command..." autocomplete="off" spellcheck="false">
+    </div>
   </div>
 
   <div class="scroll-hint">SCROLL</div>
@@ -695,6 +821,11 @@ footer span{color:var(--green)}
   <span>&gt;_</span> built by ASHISH — <span>all systems nominal</span>
 </footer>
 
+<!-- THREAT FEED TICKER -->
+<div class="ticker">
+  <div class="ticker-track" id="tickerTrack"></div>
+</div>
+
 <script>
 /* ---------- BOOT SEQUENCE ---------- */
 const bootLines = [
@@ -727,7 +858,7 @@ function runBoot(){
 }
 window.addEventListener('load', ()=>{
   setTimeout(runBoot, 200);
-  setTimeout(()=>{ /* fallback */
+  setTimeout(()=>{
     document.getElementById('boot').classList.add('done');
     document.body.classList.remove('loading');
   }, 4000);
@@ -880,6 +1011,164 @@ document.addEventListener('mousemove',e=>{
   const y=(e.clientY/innerHeight-.5)*18;
   document.querySelector('.bg-glow').style.transform=`translate(${x}px,${y}px)`;
 });
+
+/* ---------- GLOBAL GLITCH SHAKE ---------- */
+setInterval(()=>{
+  if(document.body.classList.contains('alert')) return;
+  document.body.classList.add('shake');
+  setTimeout(()=>document.body.classList.remove('shake'), 400);
+}, 9000);
+
+/* ---------- KONAMI CODE EASTER EGG ---------- */
+const konami = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+let konamiIdx = 0;
+document.addEventListener('keydown', e=>{
+  if(e.key === konami[konamiIdx]){
+    konamiIdx++;
+    if(konamiIdx === konami.length){
+      konamiIdx = 0;
+      toggleAlert();
+    }
+  } else {
+    konamiIdx = (e.key === konami[0]) ? 1 : 0;
+  }
+});
+
+function toggleAlert(){
+  document.body.classList.toggle('alert');
+  if(document.body.classList.contains('alert')){
+    beep(120, 0.3);
+    setTimeout(()=>beep(80, 0.3), 150);
+    setTimeout(()=>beep(120, 0.3), 300);
+  } else {
+    beep(600, 0.15);
+  }
+}
+
+/* ---------- SOUND SYSTEM ---------- */
+let soundOn = false;
+const soundBtn = document.getElementById('soundBtn');
+const soundLabel = document.getElementById('soundLabel');
+soundBtn.addEventListener('click', ()=>{
+  soundOn = !soundOn;
+  soundLabel.textContent = soundOn ? 'ON' : 'OFF';
+  if(soundOn) beep(880, 0.08);
+});
+
+let audioCtx = null;
+function beep(freq=800, dur=0.06){
+  if(!soundOn) return;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'square';
+    osc.frequency.value = freq;
+    gain.gain.value = 0.04;
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  }catch(e){}
+}
+
+/* hover beep for buttons */
+document.querySelectorAll('a,button,.proj').forEach(el=>{
+  el.addEventListener('mouseenter', ()=>beep(1200, 0.03));
+});
+
+/* ---------- INTERACTIVE MINI TERMINAL ---------- */
+const mtOut = document.getElementById('mtOut');
+const mtInput = document.getElementById('mtInput');
+
+function mtPrint(text, cls=''){
+  const div = document.createElement('div');
+  if(cls) div.className = cls;
+  div.textContent = text;
+  mtOut.appendChild(div);
+  mtOut.scrollTop = mtOut.scrollHeight;
+}
+
+const commands = {
+  help: ()=> [
+    {t:"Available commands:", c:"green"},
+    {t:"  whoami   → who is ashish", c:""},
+    {t:"  skills   → list skills", c:""},
+    {t:"  projects → see projects", c:""},
+    {t:"  contact  → contact info", c:""},
+    {t:"  scan     → fake port scan", c:""},
+    {t:"  hack     → try to hack", c:""},
+    {t:"  clear    → clear terminal", c:""}
+  ],
+  whoami: ()=> [
+    {t:"ashish — ethical hacker, developer, security researcher", c:"green"}
+  ],
+  skills: ()=> [
+    {t:"[✓] Penetration Testing", c:"green"},
+    {t:"[✓] Full-Stack Development", c:"green"},
+    {t:"[✓] Linux & Shell", c:"green"},
+    {t:"[✓] CTF & Recon", c:"green"}
+  ],
+  projects: ()=> [
+    {t:"→ management-telegram-bot", c:"green"},
+    {t:"→ ultimate-vc-bot", c:"green"},
+    {t:"→ nextjs-ai-chatbot", c:"green"}
+  ],
+  contact: ()=> [
+    {t:"email: ashishdutt983@gmail.com", c:"green"},
+    {t:"github: odutt4440-cmyk | coder1568", c:"green"}
+  ],
+  scan: ()=> [
+    {t:"$ nmap -sV target.local", c:""},
+    {t:"[+] port 22 open (ssh)", c:""},
+    {t:"[+] port 80 open (http)", c:""},
+    {t:"[+] port 443 open (https)", c:""},
+    {t:"[!] 3 services detected", c:"green"}
+  ],
+  hack: ()=> [
+    {t:"$ sudo hack --target mainframe", c:""},
+    {t:"[!] ACCESS DENIED", c:"red"},
+    {t:"[!] nice try 😏", c:"red"}
+  ],
+  clear: ()=> { mtOut.innerHTML=''; return []; }
+};
+
+mtInput.addEventListener('keydown', e=>{
+  if(e.key !== 'Enter') return;
+  const cmd = mtInput.value.trim().toLowerCase();
+  mtInput.value = '';
+  if(!cmd) return;
+
+  mtPrint('root@ashish:~$ ' + cmd, 'green');
+  beep(1400, 0.04);
+
+  if(commands[cmd]){
+    const out = commands[cmd]();
+    out.forEach(line=>mtPrint(line.t, line.c));
+  } else {
+    mtPrint(`command not found: ${cmd} — try 'help'`, 'red');
+  }
+});
+
+/* ---------- THREAT FEED TICKER ---------- */
+const threats = [
+  "THREAT DETECTED: 192.168.1.42 — <b>BLOCKED</b>",
+  "FIREWALL ACTIVE: 0 intruders inside",
+  "ENCRYPTION: AES-256 — <b>ACTIVE</b>",
+  "SCANNING NETWORK... <b>OK</b>",
+  "ANOMALY DETECTED on port 8080 — <b>MONITORED</b>",
+  "ROOT ACCESS: <b>LOCKED</b>",
+  "PACKET SNIFFER: <b>RUNNING</b>",
+  "DDOS ATTEMPT FROM 10.0.0.5 — <b>MITIGATED</b>"
+];
+const tickerTrack = document.getElementById('tickerTrack');
+function buildTicker(){
+  let html = '';
+  for(let i=0;i<2;i++){
+    threats.forEach(t=> html += `<span>${t}</span>`);
+  }
+  tickerTrack.innerHTML = html;
+}
+buildTicker();
 </script>
 </body>
 </html>
